@@ -7,6 +7,13 @@ function isNonEmptyString(value) {
   return typeof value === "string" && value.trim() !== "";
 }
 
+// Deliberately simple: something@something.tld with no spaces.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidEmail(value) {
+  return isNonEmptyString(value) && EMAIL_PATTERN.test(value.trim());
+}
+
 // GET /users — list every user
 router.get("/", (req, res) => {
   res.json(store.getAllUsers());
@@ -44,6 +51,10 @@ router.put("/:id", (req, res) => {
     return res
       .status(400)
       .json({ error: "name and email are required and must be non-empty strings" });
+  }
+
+  if (!isValidEmail(email)) {
+    return res.status(400).json({ error: "email must be a valid email address" });
   }
 
   const id = Number(req.params.id);
