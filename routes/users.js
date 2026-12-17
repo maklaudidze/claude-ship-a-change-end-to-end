@@ -59,12 +59,17 @@ router.put("/:id", (req, res) => {
 
   const id = Number(req.params.id);
 
-  const user = store.updateUser(id, { name: name.trim(), email: email.trim() });
-
-  if (!user) {
+  if (!store.getUserById(id)) {
     return res.status(404).json({ error: "User not found" });
   }
 
+  // The same user may keep their own email; only another user's email conflicts.
+  const userWithSameEmail = store.getUserByEmail(email);
+  if (userWithSameEmail && userWithSameEmail.id !== id) {
+    return res.status(409).json({ error: "email is already in use" });
+  }
+
+  const user = store.updateUser(id, { name: name.trim(), email: email.trim() });
   res.json(user);
 });
 
